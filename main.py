@@ -17,40 +17,47 @@ def heartbeat():
 @app.route('/ticket', methods=['GET'])
 def get_ticket():
     """
-        Retrieve a tickets
+    Retrieve a ticket by id, or all tickets when no id is provided.
     """
     ticket_id = request.args.get('id')
     response = tickets_system.get_ticket(ticket_id)
+    if ticket_id is not None and not response:
+        return jsonify(response), 404
     return jsonify(response)
 
 
 @app.route('/ticket', methods=['POST'])
 def add_ticket():
     """
-        Add/Generate a new ticket ot the system
+    Add/generate a new ticket in the system.
     """
     response = tickets_system.add_ticket()
-    return jsonify(response)
+    return jsonify(response), 201
 
 
-@app.route('/ticket/invalidate', methods=['UPDATE'])
+@app.route('/ticket/invalidate', methods=['PUT'])
 def invalidate_ticket():
     """
-        Add/Generate a new ticket ot the system
+    Invalidate an existing ticket by id.
     """
     ticket_id = request.args.get('id')
     response = tickets_system.invalidate_ticket(ticket_id)
+    if not response:
+        return jsonify(response), 404
     return jsonify(response)
 
 
-@app.route('/ticket/validate', methods=['UPDATE'])
+@app.route('/ticket/validate', methods=['PUT'])
 def validate_ticket():
     """
-        Add/Generate a new ticket ot the system
+    Validate an existing ticket by id.
     """
     ticket_id = request.args.get('id')
     response = tickets_system.validate_ticket(ticket_id)
+    if not response:
+        return jsonify(response), 404
     return jsonify(response)
 
 
-app.run(debug=False, port=8080, host='0.0.0.0')  # Running on http://0.0.0.0:8080/
+if __name__ == '__main__':
+    app.run(debug=False, port=8080, host='0.0.0.0')  # Running on http://0.0.0.0:8080/
